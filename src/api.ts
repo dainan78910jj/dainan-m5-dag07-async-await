@@ -63,13 +63,38 @@ export async function hamtaMedForsok<T>(
   anropFn: () => Promise<T>,
   maxForsok: number,
 ): Promise<T> {
-  // TODO
+  let e;
+
+  for (let counter = 0; counter < maxForsok; counter++) {
+    try {
+      const res = await anropFn();
+      return res;
+    } catch (error) {
+      e = error;
+    }
+  }
+
+  throw e;
 }
 
 // 7. Ge en promise en tidsgräns. Är den inte klar inom ms millisekunder: avvisa med
 //    new Error("Tidsgränsen överskreds"). Tips: Promise.race med en promise som avvisas efter ms.
 export function medTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  // TODO
+  const timer = new Promise<T>((resolve, reject) => {
+    setTimeout(() => {
+      reject();
+    }, ms);
+  });
+
+  return (
+    Promise.race([promise, timer])
+      // .then((value) => {
+      //   return value;
+      // })
+      .catch((error) => {
+        throw new Error("Tidsgränsen överskreds");
+      })
+  );
 }
 
 // 8. Tillståndsmaskinen för att ladda något: laddar -> klar / tomt / fel.
