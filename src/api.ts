@@ -34,7 +34,9 @@ export async function hamtaTvaRatterEfterVarandra(
   id2: number,
   ms: number = 100,
 ): Promise<Ratt[]> {
-  // TODO
+  const dish1 = await hamtaRattFranServer(id1, ms);
+  const dish2 = await hamtaRattFranServer(id2, ms);
+  return [dish1, dish2];
 }
 
 // 5. Samma sak, men båda ANROPEN startas samtidigt (Promise.all). Ska gå dubbelt så snabbt.
@@ -43,8 +45,16 @@ export async function hamtaTvaRatterParallellt(
   id2: number,
   ms: number = 100,
 ): Promise<Ratt[]> {
-  // TODO
+  const dishes = await Promise.all([
+    hamtaRattFranServer(id1, ms),
+    hamtaRattFranServer(id2, ms),
+  ]);
+
+  return dishes;
 }
+
+// Explain why the parallel approach is faster?
+// Because it does not do all tasks one by one, multiple tasks can be handled during one time period.
 
 // 6. Försök upp till maxForsok gånger. anropFn är en funktion som returnerar en promise.
 //    Lyckas något försök: returnera resultatet. Misslyckas alla: kasta det SISTA felet.
